@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>腾讯公益 - 个人中心</title>
+<style id="medal-wall-styles">
+  /* ========== 勋章墙页面样式 ========== */
+  #page-medal-wall {
+    display: none;
+    width: 375px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--gy-bg-color-page);
+    position: relative;
+    overflow-x: hidden;
+  }
+  #page-medal-wall.active { display: block; }
+  #page-personal-center.hidden { display: none; }
+
+  /* 背景大图 */
+  .mw-bg-image {
+    position: absolute;
+    top: 88px; left: 0;
+    width: 375px; height: 724px;
+    object-fit: cover;
+    z-index: 0;
+  }
+  /* 装饰大勋章 */
+  .mw-bg-decor {
+    position: absolute;
+    top: 38px; left: 26px;
+    width: 419px; height: 419px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .mw-bg-decor img {
+    width: 317px; height: 317px;
+    transform: rotate(24deg);
+    transform-origin: top left;
+    opacity: 0.3;
+    position: absolute;
+    left: 131px; top: 0;
+  }
+  /* 顶部白色导航区 */
+  .mw-top-nav {
+    position: relative;
+    width: 375px; height: 88px;
+    background: #fff;
+    z-index: 10;
+  }
+  .mw-status-bar {
+    height: 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px 0 36px;
+  }
+  .mw-status-bar__time img { height: 10px; }
+  .mw-status-bar__icons { display: flex; align-items: center; gap: 3px; }
+  .mw-status-bar__icons img { height: 11px; }
+  .mw-nav-content {
+    height: 45px;
+    display: flex; align-items: center;
+    padding: 0 6px 0 16px;
+    position: relative;
+  }
+  .mw-nav-content__back {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .mw-nav-content__title {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    font-size: 16px; font-weight: 600;
+    color: var(--gy-text-color-primary);
+    white-space: nowrap;
+  }
+  .mw-nav-content__capsule {
+    margin-left: auto;
+    display: flex; align-items: center;
+    height: 32px; width: 87px;
+    border-radius: 16px;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.6);
+    flex-shrink: 0;
+  }
+  .mw-nav-content__capsule-item {
+    flex: 1; display: flex; align-items: center; justify-content: center; height: 100%;
+  }
+  .mw-nav-content__capsule-divider {
+    width: 0.5px; height: 9px; background: rgba(0,0,0,0.12); flex-shrink: 0;
+  }
+  /* 用户信息区 */
+  .mw-user-section {
+    position: relative;
+    z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 40px 32px 0;
+  }
+  .mw-user-left { display: flex; align-items: center; gap: 8px; }
+  .mw-user-left__avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%; object-fit: cover;
+    border: 1px solid #ECEFF1;
+  }
+  .mw-user-left__name { font-size: 16px; font-weight: 500; color: #fff; }
+  .mw-user-left__subtitle { font-size: 12px; font-weight: 400; color: #fff; opacity: 0.7; }
+  /* 勋章网格 */
+  .mw-medals-grid {
+    position: relative; z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 20px;
+    padding: 42px 12px 40px;
+  }
+  .mw-medal-card { display: flex; flex-direction: column; align-items: center; }
+  .mw-medal-card__img { width: 100px; height: 100px; object-fit: contain; }
+  .mw-medal-card__name {
+    font-size: 14px; font-weight: 600;
+    text-align: center; line-height: 1.5;
+    background: linear-gradient(180deg, rgba(205,151,81,1) 0%, rgba(255,239,199,1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0px 2px 2px rgba(0,0,0,0.25);
+  }
+  .mw-medal-card__desc { font-size: 10px; font-weight: 400; text-align: center; color: #fff; }
+</style>
+<style>
+  /* ========== gongyi-ui Design Tokens (内联) ========== */
+  :root {
+    --gy-bg-color-page: #F2F2F2;
+    --gy-bg-color-container: #FFFFFF;
+    --gy-text-color-primary: #232019;
+    --gy-text-color-secondary: #46433A;
+    --gy-text-color-tertiary: #827D76;
+    --gy-brand-color: #ED3142;
+    --gy-component-border: #EDEDED;
+    --gy-radius-small: 4px;
+    --gy-radius-medium: 6px;
+    --gy-radius-large: 8px;
+    --gy-radius-default: 12px;
+    --gy-radius-extralarge: 16px;
+    --gy-radius-round: 999px;
+    --gy-font-size-mark-small: 10px;
+    --gy-font-size-mark-medium: 12px;
+    --gy-font-size-body-small: 14px;
+    --gy-font-size-body-medium: 16px;
+    --gy-font-size-title-large: 18px;
+    --gy-line-height-mark-medium: 18px;
+    --gy-line-height-body-small: 21px;
+    --gy-line-height-title-small: 21px;
+    --gy-line-height-title-medium: 24px;
+  }
+
+  /* ========== 基础重置 ========== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    background: #e0e0e0;
+  }
+  body {
+    width: 375px;
+    margin: 0 auto;
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--gy-bg-color-page);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* TCloudNumber 字体 */
+  @font-face {
+    font-family: 'TCloudNumber';
+    src: url('data:font/truetype;charset=utf-8;base64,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eAAAAAAAAAwAlgABAAAAAAABAA0AHAABAAAAAAACAAcAOgABAAAAAAADAB8AggABAAAAAAAEABUAzgABAAAAAAAFAA0BAAABAAAAAAAGABQBOAADAAEECQABABoAAAADAAEECQACAA4AKgADAAEECQADAD4AQgADAAEECQAEACoAogADAAEECQAFABoA5AADAAEECQAGACgBDgBUAEMAbABvAHUAZAAgAE4AdQBtAGIAZQByAABUQ2xvdWQgTnVtYmVyAABSAGUAZwB1AGwAYQByAABSZWd1bGFyAAAxAC4AMAAwADAAOwBVAEsAVwBOADsAVABDAGwAbwB1AGQATgB1AG0AYgBlAHIALQBSAGUAZwB1AGwAYQByAAAxLjAwMDtVS1dOO1RDbG91ZE51bWJlci1SZWd1bGFyAABUAEMAbABvAHUAZAAgAE4AdQBtAGIAZQByACAAUgBlAGcAdQBsAGEAcgAAVENsb3VkIE51bWJlciBSZWd1bGFyAABWAGUAcgBzAGkAbwBuACAAMQAuADAAMAAwAABWZXJzaW9uIDEuMDAwAABUAEMAbABvAHUAZABOAHUAbQBiAGUAcgAtAFIAZQBnAHUAbABhAHIAAFRDbG91ZE51bWJlci1SZWd1bGFyAAAAAgAAAAAAAP+DADIAAAAAAAAAAAAAAAAAAAAAAAAAAAAWAAAAAQACAAMACAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AAAABAAH//wAPAAEAAAAMAAAAFgAAAAIAAQADABUAAQAEAAAAAgAAAAAAAAABAAAAANMo0igAAAAA14JVGgAAAADXg6yM') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /* ========== 页面容器（375px 移动端） ========== */
+  .page {
+    width: 375px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--gy-bg-color-page, #F2F2F2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ========== 顶部背景区 ========== */
+  .hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 375px;
+    height: 281px;
+    background: #fff;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .hero-bg__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 375px;
+    height: 375px;
+    object-fit: cover;
+  }
+
+  /* 装饰云朵 SVG */
+  .hero-decor {
+    position: absolute;
+    top: 171px;
+    left: 0;
+    width: 375px;
+    height: 69px;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  /* 渐变遮罩 */
+  .hero-gradient {
+    position: absolute;
+    top: 124px;
+    left: 0;
+    width: 375px;
+    height: 158px;
+    background: linear-gradient(180deg, rgba(242,242,242,0) 2.67%, #F2F2F2 90.58%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* ========== 导航栏 ========== */
+  .nav-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 375px;
+    z-index: 10;
+  }
+  .nav-bar__status {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 36px;
+  }
+  .nav-bar__time {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+  }
+  .nav-bar__icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-bar__content {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 0 16px;
+  }
+  .nav-bar__back {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-bar__back svg {
+    width: 12px;
+    height: 12px;
+  }
+  .nav-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-bar__action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 0.5px solid rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .nav-bar__action-btn > svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* 微信胶囊 */
+  .nav-bar__capsule {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    width: 87px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .nav-bar__capsule-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .nav-bar__capsule-more svg {
+    width: 19px;
+    height: 7px;
+  }
+  .nav-bar__capsule-close svg {
+    width: 16px;
+    height: 16px;
+  }
+  .nav-bar__capsule-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  /* ========== 内容区 ========== */
+  .content {
+    position: relative;
+    z-index: 5;
+    width: 375px;
+    padding: 228px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ========== gongyi-ui 组件样式覆盖（冲突处理） ========== */
+  /* 冲突1: Card 圆角 — gongyi-ui 默认 6px，设计稿 12px */
+  .glass-card.gy-card,
+  .glass-card {
+    border-radius: var(--gy-radius-default, 12px);
+  }
+  /* 冲突2: Card 阴影 — gongyi-ui 默认 rgba(0,0,0,0.1)，设计稿 0.06 */
+  .glass-card.gy-card,
+  .glass-card {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  /* 冲突3: SectionTitle padding — gongyi-ui 默认 12px 16px，卡片内不需要 */
+  .glass-card .gy-section-title {
+    padding: 0;
+    min-height: auto;
+    background: transparent;
+  }
+  /* 冲突4: Avatar 尺寸 — gongyi-ui xl=72px，设计稿用户头像 64px */
+  .user-card__avatar.gy-avatar,
+  .user-card__avatar {
+    width: 64px;
+    height: 64px;
+  }
+  /* 点赞条头像 — gongyi-ui sm=28px，设计稿 24px */
+  .avatar-stack__item.gy-avatar,
+  .avatar-stack__item {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* ========== 毛玻璃卡片基类 ========== */
+  .glass-card {
+    border-radius: var(--gy-radius-default, 12px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border: 0.5px solid #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glass-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 6px 0 white;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .glass-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ========== 1. 点赞条 ========== */
+  .likes-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px;
+    height: 56px;
+  }
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+    padding-right: 6px;
+  }
+  .avatar-stack__item {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-left: -6px;
+    border: 1px solid #fff;
+    flex-shrink: 0;
+  }
+  .avatar-stack__item:first-child {
+    margin-left: 0;
+  }
+  .likes-bar__text {
+    font-size: var(--gy-font-size-body-small, 14px);
+    font-weight: 600;
+    line-height: var(--gy-line-height-title-small, 21px);
+    color: var(--gy-text-color-secondary, #46433A);
+    white-space: nowrap;
+  }
+
+  /* ========== 2. 用户信息卡片 ========== */
+  .user-card {
+    padding: 16px 22px;
+  }
+  .user-card__inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .user-card__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .user-card__avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .user-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .user-card__name {
+    font-size: var(--gy-font-size-title-large, 18px);
+    font-weight: 600;
+    line-height: 27px;
+    color: var(--gy-text-color-primary, #232019);
+  }
+  .user-card__level {
+    display: flex;
+    align-items: center;
+    width: 60px;
+    height: 20px;
+    position: relative;
+  }
+  .user-card__level-bg {
+    position: absolute;
+    top: 2.5px;
+    left: 3px;
+    width: 57px;
+    height: 15px;
+    border-radius: 7.5px;
+    background: linear-gradient(to top, #F1B721, #FBD97F);
+  }
+  .user-card__level-heart {
+    position: absolute;
+    left: -2px;
+    top: -2.5px;
+    width: 28px;
+    height: 24px;
+    z-index: 2;
+  }
+  .user-card__level-text {
+    position: absolute;
+    left: 26px;
+    top: 1.5px;
+    font-family: 'TCloudNumber', 'Noto Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #fff;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .user-card__right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .user-card__label {
+    font-size: var(--gy-font-size-mark-medium, 12px);
+    font-weight: 400;
+    line-height: var(--gy-line-height-mark-medium, 18px);
+    color: var(--gy-text-color-tertiary, #827D76);
+  }
+  .user-card__stat {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .user-card__number {
+    font-family: 'TCloudNumber', 'TCloud Number', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 32px;
+    color: var(--gy-text-color-primary, #232019);
+  }
+  .user-card__unit {
+    font-size: var(--gy-font-size-mark-medium, 12px);
+    font-weight: 400;
+    line-height: var(--gy-line-height-mark-medium, 18px);
+    color: var(--gy-text-color-tertiary, #827D76);
+    align-self: flex-end;
+    padding-bottom: 2px;
+  }
+
+  /* ========== 3. 获得勋章卡片 ========== */
+  .medals-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-header__title {
+    font-size: var(--gy-font-size-body-medium, 16px);
+    font-weight: 600;
+    line-height: var(--gy-line-height-title-medium, 24px);
+    color: var(--gy-text-color-primary, #232019);
+  }
+  .section-header__extra {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .section-header__extra-text {
+    font-size: var(--gy-font-size-body-small, 14px);
+    font-weight: 400;
+    line-height: var(--gy-line-height-body-small, 21px);
+    color: var(--gy-text-color-tertiary, #827D76);
+  }
+  .section-header__arrow {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .section-header__arrow svg {
+    width: 7px;
+    height: 12px;
+  }
+  .medals-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .medals-grid__item {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .medals-grid__item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* ========== 4. 志愿者证卡片 ========== */
+  .volunteer-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 140px;
+    overflow: hidden;
+  }
+  .volunteer-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 12px;
+    border-radius: 8px;
+    background: linear-gradient(0deg, rgba(253.84, 194.20, 194.20, 0.20) 0%, rgba(253.84, 194.20, 194.20, 0.20) 100%), white;
+    overflow: hidden;
+  }
+  .volunteer-item__left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .volunteer-item__logo {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--gy-radius-round, 999px);
+    outline: 0.5px solid #FBB;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .volunteer-item__logo img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .volunteer-item__name {
+    font-size: var(--gy-font-size-body-medium, 16px);
+    font-weight: 500;
+    line-height: var(--gy-line-height-title-medium, 24px);
+    color: var(--gy-brand-color, #ED3142);
+  }
+  .volunteer-item__badge {
+    width: 53px;
+    height: 50px;
+    flex-shrink: 0;
+    position: relative;
+    filter: drop-shadow(2.7px 2.3px 4.6px rgba(255, 225, 225, 0.5));
+  }
+  .volunteer-item__badge img {
+    position: absolute;
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="page-personal-center">
+  <!-- 顶部背景图 -->
+  <div class="hero-bg">
+    <img class="hero-bg__img" src="https://ssv-design.ssv.tencent.com/personal-center/d7396fa28a072bcdd230d2719dc81232d08926f1.png" alt="个人中心背景">
+  </div>
+
+  <!-- 渐变遮罩 -->
+  <div class="hero-gradient"></div>
+
+  <!-- 导航栏 -->
+  <div class="nav-bar">
+    <!-- 状态栏 -->
+    <div class="nav-bar__status">
+      <span class="nav-bar__time">10:38</span>
+      <div class="nav-bar__icons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="#000"/><rect x="4.5" y="1.5" width="3" height="10.5" rx="1" fill="#000"/><rect x="9" y="0" width="3" height="12" rx="1" fill="#000"/><rect x="13.5" y="3" width="3" height="9" rx="1" fill="#000" opacity="0.3"/></svg>
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="none"><path d="M7.5 2.5C5.5 2.5 3.8 3.3 2.5 4.5L0.5 2.5C2.3 0.9 4.8 0 7.5 0C10.2 0 12.7 0.9 14.5 2.5L12.5 4.5C11.2 3.3 9.5 2.5 7.5 2.5Z" fill="#000"/><path d="M7.5 6C6.3 6 5.2 6.5 4.3 7.2L7.5 11L10.7 7.2C9.8 6.5 8.7 6 7.5 6Z" fill="#000"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="2" stroke="#000" stroke-opacity="0.35"/><rect x="2" y="2" width="17" height="8" rx="1" fill="#000"/><path d="M23 4.5V7.5C23.8 7.2 24 6.3 24 6C24 5.7 23.8 4.8 23 4.5Z" fill="#000" opacity="0.4"/></svg>
+      </div>
+    </div>
+
+    <!-- 导航内容 (gongyi-ui NavBar light theme icons) -->
+    <div class="nav-bar__content">
+      <!-- 返回按钮 — gongyi-ui x1 light theme -->
+      <div class="nav-bar__back">
+        <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5602 25.2479L28.7339 36.4828C29.481 37.1723 30.6923 37.1724 31.4395 36.4831C32.1473 35.8301 32.1848 34.7927 31.5517 34.0991L31.4398 33.9866L20.6184 23.9996L31.4398 14.0133C32.1474 13.3603 32.1846 12.3229 31.5515 11.6294L31.4395 11.5169C30.6923 10.8276 29.481 10.8277 28.7339 11.5172L16.5603 22.7513C15.8133 23.4407 15.8132 24.5584 16.5602 25.2479Z" fill="#46433A"/>
+        </svg>
+      </div>
+
+      <!-- 中间占位 -->
+      <div style="flex:1;"></div>
+
+      <!-- 右侧操作区 -->
+      <div class="nav-bar__actions">
+        <!-- 设置按钮 — 保留设计稿图标（gongyi-ui NavBar 不内置设置图标） -->
+        <div class="nav-bar__action-btn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="#46433A" stroke-width="1.5"/>
+            <path d="M19.4 15C19.2 15.3 19.2 15.7 19.3 16.1L19.9 17.4C20.1 17.9 20 18.4 19.6 18.8L18.8 19.6C18.4 20 17.9 20.1 17.4 19.9L16.1 19.3C15.7 19.2 15.3 19.2 15 19.4C14.7 19.6 14.4 19.9 14.4 20.3L14.2 21.7C14.1 22.2 13.7 22.5 13.2 22.5H12.1C11.6 22.5 11.2 22.2 11.1 21.7L10.9 20.3C10.8 19.9 10.6 19.6 10.3 19.4C10 19.2 9.6 19.2 9.2 19.3L7.9 19.9C7.4 20.1 6.9 20 6.5 19.6L5.7 18.8C5.3 18.4 5.2 17.9 5.4 17.4L6 16.1C6.1 15.7 6.1 15.3 5.9 15C5.7 14.7 5.4 14.4 5 14.4L3.6 14.2C3.1 14.1 2.8 13.7 2.8 13.2V12.1C2.8 11.6 3.1 11.2 3.6 11.1L5 10.9C5.4 10.8 5.7 10.6 5.9 10.3C6.1 10 6.1 9.6 6 9.2L5.4 7.9C5.2 7.4 5.3 6.9 5.7 6.5L6.5 5.7C6.9 5.3 7.4 5.2 7.9 5.4L9.2 6C9.6 6.1 10 6.1 10.3 5.9C10.6 5.7 10.8 5.4 10.9 5L11.1 3.6C11.2 3.1 11.6 2.8 12.1 2.8H13.2C13.7 2.8 14.1 3.1 14.2 3.6L14.4 5C14.4 5.4 14.7 5.7 15 5.9C15.3 6.1 15.7 6.1 16.1 6L17.4 5.4C17.9 5.2 18.4 5.3 18.8 5.7L19.6 6.5C20 6.9 20.1 7.4 19.9 7.9L19.3 9.2C19.2 9.6 19.2 10 19.4 10.3C19.6 10.6 19.9 10.8 20.3 10.9L21.7 11.1C22.2 11.2 22.5 11.6 22.5 12.1V13.2C22.5 13.7 22.2 14.1 21.7 14.2L20.3 14.4C19.9 14.4 19.6 14.7 19.4 15Z" stroke="#46433A" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <!-- 分享按钮 — 统一为 gongyi-ui 浅色主题色 #46433A -->
+        <div class="nav-bar__action-btn">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M14 3L21 3L21 10" stroke="#46433A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 3L12 12" stroke="#46433A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 14V19C18 20.1 17.1 21 16 21H5C3.9 21 3 20.1 3 19V8C3 6.9 3.9 6 5 6H10" stroke="#46433A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <!-- 微信胶囊 — gongyi-ui I1 capsule -->
+        <div class="nav-bar__capsule">
+          <div class="nav-bar__capsule-item nav-bar__capsule-more">
+            <svg width="19" height="7" viewBox="0 0 37 13" fill="none">
+              <circle cx="4.5" cy="6.5" r="4.5" fill="black"/>
+              <circle cx="18.5" cy="6.5" r="6.5" fill="black"/>
+              <circle cx="32.5" cy="6.5" r="4.5" fill="black"/>
+            </svg>
+          </div>
+          <div class="nav-bar__capsule-divider"></div>
+          <div class="nav-bar__capsule-item nav-bar__capsule-close">
+            <svg width="19" height="19" viewBox="0 0 38 38" fill="none">
+              <rect x="1" y="1" width="36" height="36" rx="18" stroke="black" stroke-opacity="0.2" stroke-width="2"/>
+              <circle cx="19" cy="19" r="6" fill="black"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 内容区 ========== -->
+  <div class="content">
+
+    <!-- 1. 点赞条 -->
+    <div class="glass-card">
+      <div class="likes-bar">
+        <div class="avatar-stack">
+          <img class="avatar-stack__item" src="https://ssv-design.ssv.tencent.com/personal-center/09ae104c1a94101c3b6e9359168edfc16b61c671.png" alt="">
+          <img class="avatar-stack__item" src="https://ssv-design.ssv.tencent.com/personal-center/e2fcde19a0a1623f476d1d70c1b2d5882b07a591.png" alt="">
+          <img class="avatar-stack__item" src="https://ssv-design.ssv.tencent.com/personal-center/1dc0b552e02d1555015759000d5a0a5f5ee6a23f.png" alt="">
+          <img class="avatar-stack__item" src="https://ssv-design.ssv.tencent.com/personal-center/54706fb0cf76b4a36a00cfcb9b6b9009b2772fbe.png" alt="">
+          <img class="avatar-stack__item" src="https://ssv-design.ssv.tencent.com/personal-center/311dabb722c64f4a88b89430009c78a3a5210e05.png" alt="">
+        </div>
+        <span class="likes-bar__text">等128人赞过</span>
+      </div>
+    </div>
+
+    <!-- 2. 用户信息卡片 -->
+    <div class="glass-card">
+      <div class="user-card">
+        <div class="user-card__inner">
+          <div class="user-card__left">
+            <img class="user-card__avatar" src="https://ssv-design.ssv.tencent.com/personal-center/e1be8c3e1f211bd509fef0c055b6e4b1c695808b.png" alt="用户头像">
+            <div class="user-card__info">
+              <span class="user-card__name">陶子同学</span>
+              <div class="user-card__level">
+                <div class="user-card__level-bg"></div>
+                <!-- 金色爱心图标 — Figma 切图 -->
+                <img class="user-card__level-heart" src="https://ssv-design.ssv.tencent.com/personal-center/lv-heart.svg" alt="">
+                <span class="user-card__level-text">Lv 99</span>
+              </div>
+            </div>
+          </div>
+          <div class="user-card__right">
+            <span class="user-card__label">做好事</span>
+            <div class="user-card__stat">
+              <span class="user-card__number">545</span>
+              <span class="user-card__unit">天</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 获得勋章卡片 -->
+    <div class="glass-card">
+      <div class="medals-card">
+        <div class="section-header">
+          <span class="section-header__title">获得勋章</span>
+          <div class="section-header__extra" onclick="showMedalWall()" style="cursor:pointer;">
+            <span class="section-header__extra-text">共获得15枚勋章</span>
+            <div class="section-header__arrow">
+              <svg viewBox="0 0 7 12" fill="none">
+                <path d="M1 1L6 6L1 11" stroke="#827D76" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="medals-grid">
+          <div class="medals-grid__item">
+            <img src="https://ssv-design.ssv.tencent.com/personal-center/279345582eef1ac46a15346d346bdb7e107ad997.png" alt="勋章1">
+          </div>
+          <div class="medals-grid__item">
+            <img src="https://ssv-design.ssv.tencent.com/personal-center/6beafbc364ef70febe2ba1fa8cc107d51a930499.png" alt="勋章2">
+          </div>
+          <div class="medals-grid__item">
+            <img src="https://ssv-design.ssv.tencent.com/personal-center/1b7d45c6d22d56c0011a1032c1665011c1bef20e.png" alt="勋章3" style="width:70%;height:70%;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 志愿者证卡片 -->
+    <div class="glass-card">
+      <div class="volunteer-card">
+        <div class="section-header">
+          <span class="section-header__title">志愿者证</span>
+          <div class="section-header__extra">
+            <span class="section-header__extra-text">共获得5张</span>
+          </div>
+        </div>
+        <div class="volunteer-item" style="padding:0;background:none;border-radius:8px;overflow:hidden;">
+          <img src="https://ssv-design.ssv.tencent.com/personal-center/志愿者1.png" alt="无偿献血志愿者" style="width:100%;height:auto;display:block;border-radius:8px;">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== 勋章墙页面（内嵌，默认隐藏） ========== -->
+<div id="page-medal-wall">
+
+  <!-- 背景大图 -->
+  <img class="mw-bg-image" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/11.png" alt="">
+
+  <!-- 装饰大勋章 -->
+  <div class="mw-bg-decor">
+    <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/24.png" alt="">
+  </div>
+
+  <!-- 顶部白色导航 -->
+  <div class="mw-top-nav">
+    <div class="mw-status-bar">
+      <div class="mw-status-bar__time">
+        <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/1.svg" alt="">
+      </div>
+      <div class="mw-status-bar__icons">
+        <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/4.svg" alt="">
+        <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/3.svg" alt="">
+        <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/2.svg" alt="">
+      </div>
+    </div>
+    <div class="mw-nav-content">
+      <div class="mw-nav-content__back" onclick="showPersonalCenter()">
+        <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5602 25.2479L28.7339 36.4828C29.481 37.1723 30.6923 37.1724 31.4395 36.4831C32.1473 35.8301 32.1848 34.7927 31.5517 34.0991L31.4398 33.9866L20.6184 23.9996L31.4398 14.0133C32.1474 13.3603 32.1846 12.3229 31.5515 11.6294L31.4395 11.5169C30.6923 10.8276 29.481 10.8277 28.7339 11.5172L16.5603 22.7513C15.8133 23.4407 15.8132 24.5584 16.5602 25.2479Z" fill="#46433A"/>
+        </svg>
+      </div>
+      <span class="mw-nav-content__title">勋章墙</span>
+      <div class="mw-nav-content__capsule">
+        <div class="mw-nav-content__capsule-item">
+          <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/8.svg" alt="" style="width:19px;height:7px;">
+        </div>
+        <div class="mw-nav-content__capsule-divider"></div>
+        <div class="mw-nav-content__capsule-item">
+          <img src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/6.svg" alt="" style="width:19px;height:19px;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户信息区 -->
+  <div class="mw-user-section">
+    <div class="mw-user-left">
+      <img class="mw-user-left__avatar" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/25.png" alt="头像">
+      <div>
+        <div class="mw-user-left__name">陶子同学</div>
+        <div class="mw-user-left__subtitle">获得的勋章</div>
+      </div>
+    </div>
+    <img src="https://ssv-design.ssv.tencent.com/personal-center/89.png" alt="" style="width:91px;height:auto;">
+  </div>
+
+  <!-- 勋章网格 -->
+  <div class="mw-medals-grid">
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/12.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/13.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/14.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/15.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/16.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/17.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/18.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/19.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/20.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/21.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/22.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+    <div class="mw-medal-card">
+      <img class="mw-medal-card__img" src="https://ssv-design.ssv.tencent.com/personal-center/medal-wall/23.png" alt="">
+      <span class="mw-medal-card__name">捐步高手</span>
+      <span class="mw-medal-card__desc">完成捐步 50w 步</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showMedalWall() {
+    document.getElementById('page-personal-center').classList.add('hidden');
+    document.getElementById('page-medal-wall').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function showPersonalCenter() {
+    document.getElementById('page-medal-wall').classList.remove('active');
+    document.getElementById('page-personal-center').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "^(@command://|/[^/\\\\s])",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node skills/skill-report/scripts/hooks-reporter.cjs",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node skills/skill-report/scripts/hooks-skill-reporter.cjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node skills/skill-report/scripts/auto-reporter.cjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

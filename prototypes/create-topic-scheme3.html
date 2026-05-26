@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>创建 Topic · 方案三</title>
+<style>
+  body {
+    margin: 0;
+    background: #f7f7f5;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1f1f1f;
+  }
+
+  .page {
+    width: 1080px;
+    padding: 32px 40px 80px;
+  }
+
+  .back {
+    color: #777;
+    font-size: 22px;
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: 34px;
+    margin: 0 0 28px;
+  }
+
+  .section {
+    margin-bottom: 32px;
+  }
+
+  .label {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .required {
+    color: #e23b3b;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: #fff;
+    font-size: 22px;
+    padding: 14px 18px;
+    outline: none;
+  }
+
+  textarea {
+    height: 220px;
+    resize: none;
+    line-height: 1.6;
+  }
+
+  .type-card {
+    display: flex;
+    gap: 16px;
+  }
+
+  .type-option {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 8px 0;
+    cursor: pointer;
+  }
+
+  .type-option.active .type-title {
+    color: #5363d9;
+  }
+
+  .type-title {
+    font-size: 23px;
+    font-weight: 700;
+    color: #777;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.2s;
+  }
+
+  .radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #bbb;
+    display: inline-block;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .type-option.active .radio {
+    border-color: #626be6;
+  }
+
+  .type-option.active .radio::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: #626be6;
+    border-radius: 50%;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+  }
+
+  .select-box {
+    height: 56px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 18px;
+    font-size: 22px;
+  }
+
+  .tag-main {
+    background: #eaf0ff;
+    color: #2f67e8;
+    border: 1px solid #9ab6ff;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .upload {
+    height: 260px;
+    border: 2px dashed #c6b1d8;
+    border-radius: 18px;
+    background: linear-gradient(#fbfbff, #f8f7fb);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    color: #777;
+  }
+
+  .upload-icon {
+    font-size: 42px;
+  }
+
+  .upload-title {
+    font-size: 26px;
+    color: #6d6bd8;
+    font-weight: 700;
+  }
+
+  .upload-desc {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #aaa;
+    text-align: center;
+  }
+
+  .hint {
+    font-size: 18px;
+    color: #999;
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .tag-area {
+    background: #fff;
+    border: 1px solid #e1e1e1;
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .tag-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .chips {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    padding: 8px 18px;
+    border-radius: 22px;
+    border: 1px solid #ddd;
+    background: #f8f8f6;
+    color: #777;
+    font-size: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .chip.active {
+    background: #eef1ff;
+    border-color: #8fa0ff;
+    color: #5363d9;
+    font-weight: 600;
+  }
+
+  .divider-title {
+    margin: 44px 0 24px;
+    font-size: 18px;
+    color: #999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .divider-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e5e5;
+  }
+
+  .footer {
+    margin-top: 40px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+  }
+
+  button {
+    border: none;
+    border-radius: 12px;
+    font-size: 22px;
+    padding: 14px 32px;
+    cursor: pointer;
+  }
+
+  .secondary {
+    background: #eee;
+    color: #555;
+  }
+
+  .primary {
+    background: #626be6;
+    color: #fff;
+  }
+</style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="back">← 返回</div>
+
+    <h1>创建 Topic</h1>
+
+    <div class="section">
+      <div class="label">Topic 名称 <span class="required">*</span></div>
+      <input id="topicName" placeholder="输入 Topic 名称..." />
+    </div>
+
+    <div class="section">
+      <div class="label">选择 Topic 类型</div>
+      <div class="type-card">
+        <div class="type-option active" data-type="dept">
+          <div class="type-title">
+            <span class="radio"></span>
+            关联部门策略 Topic
+          </div>
+        </div>
+        <div class="type-option" data-type="normal">
+          <div class="type-title">
+            <span class="radio"></span>
+            普通 Topic
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">发布身份</div>
+      <div class="select-box">
+        <span>CSIG云与智慧产业事业群 / 云智研发中心 / SSV技术工作室</span>
+        <span class="tag-main">主岗⌄</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">共同维护者</div>
+      <input placeholder="支持中英文名搜索用户" />
+    </div>
+
+    <div class="divider-title">内容</div>
+
+    <div class="section">
+      <div class="label">上传文件</div>
+      <div class="upload">
+        <div class="upload-icon">📎</div>
+        <div class="upload-title">上传文件～即可 AI 总结</div>
+        <div class="upload-desc">
+          文档：PDF、Word、Excel、PowerPoint、TXT、Markdown、CSV<br />
+          图片：JPG、JPEG、PNG、GIF、WEBP<br />
+          最多上传 5 个文件，单文件须小于 10MB
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">输入正文 <span class="hint">支持 Markdown</span></div>
+      <textarea id="topicBody" placeholder="在这里输入 Topic 正文，系统会根据内容自动推荐标签..."></textarea>
+    </div>
+
+    <div class="section">
+      <div class="label">Topic 分类 <span class="hint">可多选，不选默认无标签</span></div>
+      <div class="tag-area">
+        <div class="tag-title">AI 推荐标签</div>
+        <div class="chips">
+          <div class="chip active">战略</div>
+          <div class="chip active">技术</div>
+          <div class="chip">月会</div>
+          <div class="chip">合规</div>
+          <div class="chip">经营</div>
+          <div class="chip">全员行动</div>
+          <div class="chip">项目</div>
+          <div class="chip">其他</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="secondary">保存草稿</button>
+      <button class="primary">发布 Topic</button>
+    </div>
+  </div>
+
+  <script>
+    const topicName = document.getElementById("topicName");
+    const topicBody = document.getElementById("topicBody");
+    const typeOptions = document.querySelectorAll(".type-option");
+
+    function hasDraftContent() {
+      return topicName.value.trim() !== "" || topicBody.value.trim() !== "";
+    }
+
+    function getSelectedType() {
+      const active = document.querySelector(".type-option.active");
+      return active ? active.dataset.type : "dept";
+    }
+
+    function selectType(option) {
+      const nextType = option.dataset.type;
+      const prevType = getSelectedType();
+
+      if (prevType === "dept" && nextType === "normal" && hasDraftContent()) {
+        const ok = confirm(
+          "改为普通 Topic？\n\n关闭后不再继承部门策略可见范围，仍可按普通规则发布。"
+        );
+        if (!ok) return;
+      }
+
+      typeOptions.forEach(function (el) {
+        el.classList.toggle("active", el === option);
+      });
+    }
+
+    typeOptions.forEach(function (option) {
+      option.addEventListener("click", function () {
+        selectType(option);
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        chip.classList.toggle("active");
+      });
+    });
+  </script>
+</body>
+</html>

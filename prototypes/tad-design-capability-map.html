@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TAD 设计能力图谱 v0.5</title>
+  <style>
+    :root{
+      --blue:#2f7df6;
+      --light-blue:#eef5ff;
+      --line:#e7eaf0;
+      --text:#232833;
+      --muted:#8a95a6;
+      --pill:#ffffff;
+      --bg:#ffffff;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      background:#f6f8fb;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+      color:var(--text);
+    }
+    .page{
+      width:2022px;
+      min-height:1218px;
+      margin:0 auto;
+      padding:54px 62px 64px;
+      background:var(--bg);
+    }
+    .title{
+      display:flex;
+      align-items:flex-end;
+      gap:18px;
+      margin-bottom:50px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .title-main{font-size:42px;line-height:1;color:#20242b;}
+    .title-link{font-size:30px;line-height:1;color:var(--blue);padding-bottom:4px;}
+
+    .map{
+      display:grid;
+      grid-template-columns: 112px repeat(11, 1fr);
+      grid-template-rows: 58px 78px 1fr;
+      gap:16px;
+      align-items:stretch;
+    }
+    .axis{
+      color:#8b95a5;
+      font-size:22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-right:1px solid var(--line);
+    }
+    .axis.step{grid-column:1;grid-row:1;}
+    .axis.ability{grid-column:1;grid-row:2;}
+    .axis.principle{grid-column:1;grid-row:3;align-items:flex-start;padding-top:28px;}
+    .axis.method{grid-column:1;grid-row:4;align-items:flex-start;padding-top:28px;}
+
+    .stage{
+      height:58px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid var(--line);
+      border-radius:4px;
+      color:#3d4654;
+      background:#fff;
+      font-size:21px;
+      font-weight:500;
+    }
+    .stage.blue{
+      border:0;
+      color:#fff;
+      background:var(--blue);
+      font-weight:700;
+    }
+    .stage.s1{grid-column:2 / span 2;grid-row:1;}
+    .stage.s2{grid-column:4 / span 2;grid-row:1;}
+    .stage.s3{grid-column:6;grid-row:1;}
+    .stage.s4{grid-column:7;grid-row:1;}
+    .stage.s5{grid-column:8;grid-row:1;}
+    .stage.s6{grid-column:9;grid-row:1;}
+    .stage.s7{grid-column:10;grid-row:1;}
+    .stage.s8{grid-column:11;grid-row:1;}
+    .stage.s9{grid-column:12;grid-row:1;}
+
+    .ability-head{
+      height:78px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      font-weight:700;
+      color:var(--blue);
+      border-bottom:2px solid #dfe8ff;
+    }
+    .h1{grid-column:2 / span 2;grid-row:2;}
+    .h2{grid-column:4 / span 4;grid-row:2;}
+    .h3{grid-column:8 / span 2;grid-row:2;}
+    .h4{grid-column:10 / span 3;grid-row:2;}
+
+    .principles{
+      grid-column:2 / span 11;
+      grid-row:3;
+      display:grid;
+      grid-template-columns:repeat(11,1fr);
+      gap:16px;
+      padding-top:10px;
+      padding-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    .methods{
+      grid-column:2 / span 11;
+      grid-row:4;
+      display:grid;
+      grid-template-columns:repeat(11,1fr);
+      gap:16px;
+      padding-top:26px;
+    }
+    .col{display:flex;flex-direction:column;gap:13px;min-width:0;}
+    .pill{
+      min-height:40px;
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:4px;
+      background:var(--pill);
+      color:#414a57;
+      font-size:18px;
+      line-height:1.25;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      white-space:normal;
+    }
+    .pill.soft{background:var(--light-blue);border-color:#dceaff;color:#3e587e;}
+    .pill.small{font-size:17px;min-height:38px;}
+    .pill.strong{font-weight:600;color:#333b47;}
+    .empty{visibility:hidden;}
+  </style>
+  <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+</head>
+<body>
+  <main class="page">
+    <header class="title">
+      <div class="title-main">TAD 设计能力图谱 v0.5</div>
+      <div class="title-link">一起共建</div>
+    </header>
+
+    <section class="map" aria-label="TAD 设计能力图谱">
+      <div class="axis step">步骤</div>
+      <div class="axis ability">能力项</div>
+      <div class="axis principle">设计原则</div>
+      <div class="axis method">方法及工具</div>
+
+      <div class="stage blue s1">项目认知及思维</div>
+      <div class="stage s2">行业现状</div>
+      <div class="stage s3">设计思维</div>
+      <div class="stage s4">设计分析</div>
+      <div class="stage s5">设计实操</div>
+      <div class="stage s6">设计评估</div>
+      <div class="stage s7">设计实现</div>
+      <div class="stage s8">验证</div>
+      <div class="stage s9">设计提案及沉淀</div>
+
+      <div class="ability-head h1">项目认知及思维</div>
+      <div class="ability-head h2">设计解决方案</div>
+      <div class="ability-head h3">设计实现及验证</div>
+      <div class="ability-head h4">设计提案及沉淀</div>
+
+      <div class="principles">
+        <div class="col">
+          <div class="pill strong">调研客户</div>
+          <div class="pill soft">尼尔森10大可用性原则</div>
+          <div class="pill soft">斯奈德曼8大设计法则</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">商业模式</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">拉姆斯好产品设计10个原则</div>
+          <div class="pill soft">通用设计原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">Gestalt格式塔心理学</div>
+          <div class="pill soft">IOS 6大设计原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">其他11大设计法则</div>
+          <div class="pill soft">Android 5大设计原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">约翰逊9大设计原则</div>
+          <div class="pill soft">DRY原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">DRY原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">apple to apple原则</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">展现完整推导过程</div>
+          <div class="pill soft">提炼可复用设计方法</div>
+        </div>
+        <div class="col">
+          <div class="pill soft">充分考虑平衡</div>
+          <div class="pill soft">具有普适性</div>
+        </div>
+        <div class="col"></div>
+      </div>
+
+      <div class="methods">
+        <div class="col">
+          <div class="pill strong">了解客户</div>
+          <div class="pill small">观察法</div>
+          <div class="pill small">单人访谈</div>
+          <div class="pill small">焦点小组</div>
+          <div class="pill small">问卷</div>
+          <div class="pill small">头脑风暴</div>
+          <div class="pill small">自我陈述</div>
+          <div class="pill strong">分析客户</div>
+          <div class="pill small">用户画像</div>
+          <div class="pill small">故事板</div>
+          <div class="pill small">卡片归纳法</div>
+          <div class="pill small">利害关系人地图</div>
+          <div class="pill small">客户旅程地图</div>
+          <div class="pill small">决策路径模型</div>
+          <div class="pill small">组织架构梳理</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">商业模式</div>
+          <div class="pill small">商业模式画布</div>
+          <div class="pill small">服务蓝图</div>
+          <div class="pill small">SWOT</div>
+          <div class="pill small">生命周期理论</div>
+          <div class="pill small">AARRR理论</div>
+          <div class="pill small">互联网营销框架</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">行业视野</div>
+          <div class="pill small">行业信息来源</div>
+          <div class="pill small">行业研究模块</div>
+          <div class="pill small">行业报告</div>
+          <div class="pill small">产业链全景图</div>
+          <div class="pill small">行业全景图</div>
+          <div class="pill small">生态系统图</div>
+          <div class="pill small">产品地图</div>
+          <div class="pill small">空间地图</div>
+          <div class="pill small">KANO模型</div>
+          <div class="pill small">架构图</div>
+          <div class="pill small">流程图</div>
+          <div class="pill small">魔力象限图</div>
+          <div class="pill small">竞品分析</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">思维方式</div>
+          <div class="pill small">商业思维</div>
+          <div class="pill small">成本思维</div>
+          <div class="pill small">服务思维</div>
+          <div class="pill small">工程思维</div>
+          <div class="pill small">全局思维</div>
+          <div class="pill small">长期思维</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">通用能力</div>
+          <div class="pill small">信息收集、整理</div>
+          <div class="pill small">项目管理</div>
+          <div class="pill small">竞品基础分析</div>
+          <div class="pill small">规范熟悉及运用</div>
+          <div class="pill small">目标用户分析</div>
+          <div class="pill small">设计构思</div>
+          <div class="pill small">明确设计目标</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">交互能力</div>
+          <div class="pill small">交互框架</div>
+          <div class="pill small">状态和场景细节</div>
+          <div class="pill small">原型设计</div>
+          <div class="pill small">交互流程</div>
+          <div class="pill small">页面状态和规则</div>
+          <div class="pill small">文案优化</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">视觉能力</div>
+          <div class="pill small">设计风格定位</div>
+          <div class="pill small">统一视觉语言</div>
+          <div class="pill small">视觉规则和表现</div>
+          <div class="pill small">视觉层级</div>
+          <div class="pill small">组件化元素</div>
+          <div class="pill small">动效设计</div>
+          <div class="pill small">品牌一致性</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">概念设计评估</div>
+          <div class="pill small">参与式设计</div>
+          <div class="pill small">专家评估</div>
+          <div class="pill small">可用性测试</div>
+          <div class="pill small">启发式评估</div>
+          <div class="pill small">知觉图</div>
+          <div class="pill strong">基础能力</div>
+          <div class="pill small">编程语言</div>
+          <div class="pill small">UI框架</div>
+          <div class="pill small">组件和前端生态</div>
+          <div class="pill small">交付流程和文档</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">定性验证</div>
+          <div class="pill small">现场调查</div>
+          <div class="pill small">日志研究</div>
+          <div class="pill small">客服反馈分析</div>
+          <div class="pill small">可用性分析</div>
+          <div class="pill strong">设计思维</div>
+          <div class="pill small">设计敏感度</div>
+          <div class="pill small">组件交互</div>
+          <div class="pill small">动效技术</div>
+          <div class="pill small">可访问性</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">定量验证</div>
+          <div class="pill small">日志分析</div>
+          <div class="pill small">问卷调查</div>
+          <div class="pill small">A/B测试</div>
+          <div class="pill small">用户路径分析</div>
+          <div class="pill small">真实意图研究</div>
+          <div class="pill small">用户点击行为分析</div>
+          <div class="pill small">网站数据分析</div>
+          <div class="pill small">漏斗分析</div>
+          <div class="pill small">满意度测试</div>
+          <div class="pill small">眼动跟踪</div>
+          <div class="pill strong">工程能力</div>
+          <div class="pill small">工程化思维</div>
+          <div class="pill small">工作流脚本与工具</div>
+          <div class="pill small">构建部署维护</div>
+        </div>
+        <div class="col">
+          <div class="pill strong">设计提案</div>
+          <div class="pill small">目标拟定</div>
+          <div class="pill small">提案能力</div>
+          <div class="pill small">表现力</div>
+          <div class="pill small">说服力</div>
+          <div class="pill strong">设计资产</div>
+          <div class="pill small">沉淀个人设计资产</div>
+          <div class="pill small">项目总结</div>
+          <div class="pill small">设计总结</div>
+          <div class="pill small">专题沉淀</div>
+          <div class="pill strong">设计体系</div>
+          <div class="pill small">设计价值观</div>
+          <div class="pill small">设计规则</div>
+          <div class="pill small">品牌规范</div>
+          <div class="pill small">基础组件</div>
+          <div class="pill small">业务组件</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

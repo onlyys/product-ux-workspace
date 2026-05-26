@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+node_modules/
+dist/
+.env
+.env.*
+
+# Local editor / tool state
+.cursor/
+.codebuddy/
+.tmp-venus-cmp/

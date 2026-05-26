@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin detail — visual variants</title>
+<style>
+  :root {
+    --ink: #1a202c;
+    --text: #2d3748;
+    --muted: #6b7280;
+    --muted-2: #94a3b8;
+    --line: #e5e7eb;
+    --line-soft: #f1f5f9;
+    --line-strong: #cbd5e1;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --bg: #f5f7fa;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #ecfdf5;
+    --amber: #b45309;
+    --amber-bg: #fff8eb;
+    --red: #c2413a;
+    --red-bg: #fef2f2;
+    --violet: #7c3aed;
+    --wa-green: #25d366;
+    --wa-green-dark: #1aaf52;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+    --shadow: 0 4px 16px rgba(15,23,42,.08);
+    --shadow-lg: 0 10px 35px rgba(15,23,42,.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-head {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 18px 28px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .page-head h1 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .page-head .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .page-head .toc {
+    display: flex; gap: 12px; margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .page-head .toc a {
+    font-size: 12px; padding: 5px 10px;
+    background: var(--surface-2); color: var(--text);
+    border-radius: 999px; text-decoration: none;
+    border: 1px solid var(--line);
+  }
+  .page-head .toc a:hover { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-soft); }
+
+  .variant {
+    padding: 40px 24px 80px;
+    border-bottom: 8px solid var(--surface-3);
+  }
+  .variant-head {
+    max-width: 880px; margin: 0 auto 22px;
+  }
+  .variant-head .tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue);
+    text-transform: uppercase;
+  }
+  .variant-head h2 { margin: 8px 0 4px; font-size: 18px; color: var(--ink); font-weight: 700; }
+  .variant-head .desc { color: var(--muted); font-size: 13px; }
+  .demo-frame {
+    max-width: 880px; margin: 0 auto;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .demo-page {
+    padding: 24px 26px 30px;
+  }
+  .demo-page .back-link {
+    color: var(--blue);
+    font-size: 12px;
+    margin-bottom: 14px;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .demo-page .title-row {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .demo-page .title-row .id { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+  .demo-page .title-row .region {
+    background: var(--surface-2); color: var(--muted);
+    font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .demo-page .title-row h1 {
+    font-size: 18px; margin: 0;
+    color: var(--ink); font-weight: 600; line-height: 1.35;
+  }
+
+  /* === Shared default styles for blocks === */
+  .status-banner {
+    display: flex; align-items: center; gap: 11px;
+    padding: 13px 16px;
+    background: var(--blue-soft);
+    border: 1px solid rgba(37,99,235,.18);
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .status-banner .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.18);
+  }
+  .status-banner .h { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .status-banner .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .creator-strip {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .creator-strip .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #6b46c1, #9333ea);
+    color: white; font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .creator-strip .col { display: flex; flex-direction: column; gap: 1px; }
+  .creator-strip .col .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+  .creator-strip .col .v { font-size: 13px; color: var(--text); font-weight: 500; }
+  .creator-strip .col .v.mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+  .creator-strip .signal-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    margin-left: auto;
+  }
+  .creator-strip .signal-pill.warn { background: var(--amber-bg); color: var(--amber); }
+
+  .submission-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .submission-meta {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .submission-meta .age {
+    background: var(--surface-2); color: var(--muted);
+    text-transform: none; letter-spacing: 0;
+    padding: 2px 8px; border-radius: 999px;
+    font-weight: 600;
+  }
+  /* Summary deleted — the page title row above already names the issue. The quote is the real content. */
+  .submission-quote {
+    background: linear-gradient(180deg, #fff8eb, #fffbf2);
+    border-left: 4px solid #f59e0b;
+    padding: 18px 22px 18px 24px;
+    border-radius: 0 9px 9px 0;
+    font-size: 16.5px; color: var(--ink);
+    margin-bottom: 18px;
+    line-height: 1.65;
+    font-weight: 400;
+  }
+  .submission-quote .lang {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    color: #b45309; background: #fff5e0;
+    padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .submission-kvs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px 18px;
+    margin-bottom: 14px;
+    padding: 14px 0 4px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .submission-kvs .kv .k {
+    font-size: 10.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .submission-kvs .kv .v {
+    font-size: 14.5px; color: var(--text); font-weight: 600;
+  }
+  .submission-attachments-label {
+    font-size: 10.5px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 700; margin-bottom: 6px;
+  }
+  .attachment-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    border-radius: 7px;
+    font-size: 13px; font-weight: 600;
+    margin-right: 6px; margin-top: 4px;
+    border: 1px solid rgba(37,99,235,.15);
+  }
+
+  .ai-prior {
+    background: linear-gradient(180deg, #fbf7ff, #fdfcff);
+    border: 1px solid #e9d8fd;
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .ai-prior-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ai-prior-head .ai-badge {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #7c3aed, #c026d3);
+    color: white; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  .ai-prior-head .label { font-size: 12px; font-weight: 700; color: var(--violet); }
+  .ai-prior-head .conf-chip {
+    margin-left: auto;
+    font-size: 11px; padding: 2px 8px;
+    background: #ede9fe; color: var(--violet);
+    border-radius: 999px; font-weight: 600;
+  }
+  .ai-prior-classification {
+    font-size: 13px; color: var(--text);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .ai-prior-noop {
+    font-size: 12.5px; color: var(--muted);
+    background: rgba(255,255,255,.6);
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px dashed rgba(124,58,237,.25);
+  }
+
+  .activity-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .activity-card h3 {
+    font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--muted); font-weight: 700;
+    margin: 0 0 9px;
+  }
+  .timeline-item {
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line-soft);
+  }
+  .timeline-item:last-child { border-bottom: 0; }
+  .timeline-item .meta { font-size: 11px; color: var(--muted); }
+  .timeline-item .meta b { color: var(--text); }
+  .timeline-item .body { font-size: 13px; color: var(--text); margin-top: 2px; }
+  .timeline-item.ai .body, .timeline-item.system .body { color: var(--muted); font-style: italic; }
+
+  .footer-actions {
+    display: flex; flex-direction: column; gap: 10px;
+    padding-top: 16px; margin-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .btn-wa {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--wa-green); color: white;
+    border-radius: 9px;
+    font-size: 14.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    box-shadow: 0 2px 10px rgba(37,211,102,.28);
+    border: 0; cursor: pointer;
+  }
+  .state-row { display: flex; gap: 8px; align-items: center; }
+  .state-row .spacer { flex: 1; }
+  .btn { padding: 9px 13px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 0; cursor: pointer; }
+  .btn.primary { background: var(--blue); color: white; }
+  .btn.danger-soft { background: var(--red-bg); color: var(--red); border: 1px solid rgba(194,65,58,.2); }
+
+  /* ============================
+     VARIANT A — Big H2 + left accent + breathing
+     ============================ */
+  .variant-A .submission-block {
+    border-left: 4px solid var(--blue);
+    padding: 30px 30px 26px 32px;
+    margin: 30px 0;
+    box-shadow: var(--shadow);
+  }
+  .variant-A .submission-meta { color: var(--blue); margin-bottom: 14px; }
+  .variant-A .submission-summary {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 22px;
+    letter-spacing: -0.4px;
+  }
+
+  /* ============================
+     VARIANT B — Inverted: darker bg, submission is the only bright card
+     ============================ */
+  .variant-B .demo-frame { background: #e9ecf2; }
+  .variant-B .demo-page { background: #e9ecf2; }
+  .variant-B .status-banner { background: rgba(37,99,235,.08); border-color: rgba(37,99,235,.16); }
+  .variant-B .creator-strip,
+  .variant-B .ai-prior,
+  .variant-B .activity-card {
+    background: #f1f3f7;
+    border-color: #d8dde6;
+    box-shadow: none;
+  }
+  .variant-B .ai-prior { background: #ece8f5; border-color: #d8d0ec; }
+  .variant-B .submission-block {
+    background: white;
+    border: 1px solid #d8dde6;
+    box-shadow: 0 6px 24px rgba(15,23,42,.12);
+    padding: 26px 26px 22px;
+    margin: 22px 0;
+  }
+  .variant-B .submission-summary { font-size: 22px; font-weight: 700; }
+
+  /* ============================
+     VARIANT C — Just breathing room
+     ============================ */
+  .variant-C .submission-block {
+    margin: 36px 0;
+    padding: 26px 24px;
+  }
+  .variant-C .submission-summary {
+    font-size: 19px;
+    margin-bottom: 18px;
+  }
+  .variant-C .creator-strip { padding: 9px 14px; }
+  .variant-C .ai-prior { padding: 11px 14px; }
+
+  /* ============================
+     VARIANT D — Collapse non-essentials
+     ============================ */
+  .variant-D .creator-strip {
+    padding: 8px 14px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed var(--line);
+    border-radius: 0;
+    margin: 0 0 4px;
+    font-size: 12px;
+  }
+  .variant-D .creator-strip .avatar { width: 24px; height: 24px; font-size: 10px; }
+  .variant-D .creator-strip .col .k { display: none; }
+  .variant-D .creator-strip .col { flex-direction: row; gap: 4px; align-items: baseline; }
+  .variant-D .creator-strip .col::before {
+    content: '·'; color: var(--muted-2); margin-right: 4px;
+  }
+  .variant-D .creator-strip .col:first-of-type::before { content: ''; margin: 0; }
+  .variant-D .creator-strip .col .v { font-size: 12.5px; }
+  .variant-D .creator-strip .signal-pill { font-size: 10.5px; padding: 2px 8px; }
+
+  .variant-D .ai-prior-collapsed {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 13px;
+    background: rgba(124,58,237,.06);
+    border: 1px solid rgba(124,58,237,.18);
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .variant-D .ai-prior-collapsed .ai-badge {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #7c3aed, #c026d3);
+    color: white; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+  .variant-D .ai-prior-collapsed b { color: var(--violet); font-weight: 700; }
+  .variant-D .ai-prior-collapsed .conf { color: var(--violet); font-weight: 600; }
+  .variant-D .ai-prior-collapsed .expand { margin-left: auto; color: var(--violet); font-weight: 600; cursor: pointer; }
+  .variant-D .submission-block {
+    padding: 26px 26px 22px;
+    margin: 20px 0 22px;
+    box-shadow: var(--shadow);
+  }
+  .variant-D .submission-summary {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
+    margin-bottom: 18px;
+  }
+
+  /* ============================
+     VARIANT E — Card-less submission, lives in page flow
+     ============================ */
+  .variant-E .submission-block {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 28px 6px 16px;
+    margin: 8px 0;
+  }
+  .variant-E .submission-meta {
+    color: var(--muted);
+    font-size: 10.5px;
+    margin-bottom: 10px;
+  }
+  .variant-E .submission-summary {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .variant-E .submission-quote {
+    background: transparent;
+    border-left: 3px solid var(--line-strong);
+    border-radius: 0;
+    padding: 4px 0 4px 18px;
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 14.5px;
+    margin-bottom: 22px;
+  }
+  .variant-E .submission-quote .lang {
+    background: transparent;
+    color: var(--muted-2);
+    padding: 0;
+    margin-bottom: 4px;
+    font-style: normal;
+  }
+  .variant-E .submission-kvs {
+    border: 0;
+    padding: 0;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px 18px;
+    margin-bottom: 18px;
+  }
+  .variant-E .submission-attachments-label {
+    color: var(--muted-2);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Admin detail page — 5 visual variants for emphasizing submission</h1>
+  <div class="sub">Same mock ticket (NS-2026-4823 · TR · withdrawal delayed) — scroll to compare.</div>
+  <div class="toc">
+    <a href="#A">A · Big H2 + accent</a>
+    <a href="#B">B · Inverted bg</a>
+    <a href="#C">C · Just whitespace</a>
+    <a href="#D">D · Collapse rest</a>
+    <a href="#E">E · Card-less</a>
+  </div>
+</div>
+
+<!-- ============== VARIANT A ============== -->
+<section class="variant variant-A" id="A">
+  <div class="variant-head">
+    <span class="tag">Variant A</span>
+    <h2>Big H2 + left accent stripe + breathing room</h2>
+    <p class="desc">Summary becomes the page heading (26 px / 700). Submission gets a 4-px blue stripe + a soft shadow. Surrounding blocks unchanged. Strong anchor without inverting the visual system.</p>
+  </div>
+  <div class="demo-frame"><div class="demo-page">
+    <a class="back-link">← Back to queue</a>
+    <div class="title-row">
+      <span class="id">NS-2026-4823</span>
+      <span class="region">TR</span>
+      <h1>Withdrawal delayed 12 days — April reward</h1>
+    </div>
+    <div class="status-banner"><div class="dot"></div><div><div class="h">Assigned to Ayşe</div><div class="sub">Last CM action 4h ago</div></div></div>
+    <div class="creator-strip">
+      <div class="avatar">FE</div>
+      <div class="col"><span class="k">CreatorHub</span><span class="v">@feyza_tactical</span></div>
+      <div class="col"><span class="k">WhatsApp</span><span class="v mono">+90 533 ••• 4400</span></div>
+      <div class="col"><span class="k">In-game UID</span><span class="v mono">5198241344</span></div>
+      <span class="signal-pill warn">3 past tickets</span>
+    </div>
+    <div class="submission-block">
+      <div class="submission-meta"><span>What the creator submitted</span><span class="age">28h ago</span></div>
+      <div class="submission-summary">Withdrawal delayed 12d — April reward, $185 expected, bank says nothing received</div>
+      <div class="submission-quote"><span class="lang">TR</span><br/>Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı, transferin gelmediğini söylediler. CreatorHub içinde "completed" görünüyor.</div>
+      <div class="submission-kvs">
+        <div class="kv"><div class="k">Issue type</div><div class="v">Withdrawal / payment delayed</div></div>
+        <div class="kv"><div class="k">Reward month</div><div class="v">April 2026</div></div>
+        <div class="kv"><div class="k">Withdrawal date</div><div class="v">May 1, 2026</div></div>
+        <div class="kv"><div class="k">Bank</div><div class="v">Garanti BBVA</div></div>
+      </div>
+      <div class="submission-attachments-label">Evidence attached · 2 files</div>
+      <span class="attachment-chip">📎 payment_status.png</span>
+      <span class="attachment-chip">📎 bank_response.png</span>
+    </div>
+    <div class="ai-prior">
+      <div class="ai-prior-head">
+        <div class="ai-badge">AI</div>
+        <span class="label">AI handled this first</span>
+        <span class="conf-chip">92% · llm-key</span>
+      </div>
+      <div class="ai-prior-classification">TR_PAYMENT_SCREENSHOT · TICKET</div>
+      <div class="ai-prior-noop">Payment disputes require account-specific check (Airwallex + bank). AI does not generate FAQ answer — routed straight to ticket form.</div>
+    </div>
+    <div class="activity-card">
+      <h3>Activity</h3>
+      <div class="timeline-item"><div class="meta"><b>feyza_tactical</b> · 28h ago</div><div class="body">Submitted ticket via web form.</div></div>
+      <div class="timeline-item ai"><div class="meta"><b>AI classifier</b> · 28h ago</div><div class="body">AI classified: TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-wa">📞  Open WhatsApp · +90 533 ••• 4400</button>
+      <div class="state-row"><button class="btn primary">Take ticket</button><span class="spacer"></span><button class="btn danger-soft">Close ticket</button></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============== VARIANT B ============== -->
+<section class="variant variant-B" id="B">
+  <div class="variant-head">
+    <span class="tag">Variant B</span>
+    <h2>Inverted — darker page background, submission is the only bright card</h2>
+    <p class="desc">Page background goes gray. Creator strip / AI prior / Activity all sit on a slightly darker tone, no shadow. Submission is the lone white card with a lifted shadow — visually it pops "above" everything else.</p>
+  </div>
+  <div class="demo-frame"><div class="demo-page">
+    <a class="back-link">← Back to queue</a>
+    <div class="title-row">
+      <span class="id">NS-2026-4823</span>
+      <span class="region">TR</span>
+      <h1>Withdrawal delayed 12 days — April reward</h1>
+    </div>
+    <div class="status-banner"><div class="dot"></div><div><div class="h">Assigned to Ayşe</div><div class="sub">Last CM action 4h ago</div></div></div>
+    <div class="creator-strip">
+      <div class="avatar">FE</div>
+      <div class="col"><span class="k">CreatorHub</span><span class="v">@feyza_tactical</span></div>
+      <div class="col"><span class="k">WhatsApp</span><span class="v mono">+90 533 ••• 4400</span></div>
+      <div class="col"><span class="k">In-game UID</span><span class="v mono">5198241344</span></div>
+      <span class="signal-pill warn">3 past tickets</span>
+    </div>
+    <div class="submission-block">
+      <div class="submission-meta"><span>What the creator submitted</span><span class="age">28h ago</span></div>
+      <div class="submission-summary">Withdrawal delayed 12d — April reward, $185 expected, bank says nothing received</div>
+      <div class="submission-quote"><span class="lang">TR</span><br/>Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı, transferin gelmediğini söylediler. CreatorHub içinde "completed" görünüyor.</div>
+      <div class="submission-kvs">
+        <div class="kv"><div class="k">Issue type</div><div class="v">Withdrawal / payment delayed</div></div>
+        <div class="kv"><div class="k">Reward month</div><div class="v">April 2026</div></div>
+        <div class="kv"><div class="k">Withdrawal date</div><div class="v">May 1, 2026</div></div>
+        <div class="kv"><div class="k">Bank</div><div class="v">Garanti BBVA</div></div>
+      </div>
+      <div class="submission-attachments-label">Evidence attached · 2 files</div>
+      <span class="attachment-chip">📎 payment_status.png</span>
+      <span class="attachment-chip">📎 bank_response.png</span>
+    </div>
+    <div class="ai-prior">
+      <div class="ai-prior-head">
+        <div class="ai-badge">AI</div>
+        <span class="label">AI handled this first</span>
+        <span class="conf-chip">92% · llm-key</span>
+      </div>
+      <div class="ai-prior-classification">TR_PAYMENT_SCREENSHOT · TICKET</div>
+      <div class="ai-prior-noop">Payment disputes require account-specific check. AI routed straight to ticket form.</div>
+    </div>
+    <div class="activity-card">
+      <h3>Activity</h3>
+      <div class="timeline-item"><div class="meta"><b>feyza_tactical</b> · 28h ago</div><div class="body">Submitted ticket via web form.</div></div>
+      <div class="timeline-item ai"><div class="meta"><b>AI classifier</b> · 28h ago</div><div class="body">AI classified: TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-wa">📞  Open WhatsApp · +90 533 ••• 4400</button>
+      <div class="state-row"><button class="btn primary">Take ticket</button><span class="spacer"></span><button class="btn danger-soft">Close ticket</button></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============== VARIANT C ============== -->
+<section class="variant variant-C" id="C">
+  <div class="variant-head">
+    <span class="tag">Variant C</span>
+    <h2>Pure whitespace — no color or typography changes</h2>
+    <p class="desc">Conservative option. Just 36-px top/bottom margins around submission and slightly slimmer creator/AI bars. Same visual language, just more air. Useful if the rest of the design is already locked in.</p>
+  </div>
+  <div class="demo-frame"><div class="demo-page">
+    <a class="back-link">← Back to queue</a>
+    <div class="title-row">
+      <span class="id">NS-2026-4823</span>
+      <span class="region">TR</span>
+      <h1>Withdrawal delayed 12 days — April reward</h1>
+    </div>
+    <div class="status-banner"><div class="dot"></div><div><div class="h">Assigned to Ayşe</div><div class="sub">Last CM action 4h ago</div></div></div>
+    <div class="creator-strip">
+      <div class="avatar">FE</div>
+      <div class="col"><span class="k">CreatorHub</span><span class="v">@feyza_tactical</span></div>
+      <div class="col"><span class="k">WhatsApp</span><span class="v mono">+90 533 ••• 4400</span></div>
+      <div class="col"><span class="k">In-game UID</span><span class="v mono">5198241344</span></div>
+      <span class="signal-pill warn">3 past tickets</span>
+    </div>
+    <div class="submission-block">
+      <div class="submission-meta"><span>What the creator submitted</span><span class="age">28h ago</span></div>
+      <div class="submission-summary">Withdrawal delayed 12d — April reward, $185 expected, bank says nothing received</div>
+      <div class="submission-quote"><span class="lang">TR</span><br/>Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı, transferin gelmediğini söylediler. CreatorHub içinde "completed" görünüyor.</div>
+      <div class="submission-kvs">
+        <div class="kv"><div class="k">Issue type</div><div class="v">Withdrawal / payment delayed</div></div>
+        <div class="kv"><div class="k">Reward month</div><div class="v">April 2026</div></div>
+        <div class="kv"><div class="k">Withdrawal date</div><div class="v">May 1, 2026</div></div>
+        <div class="kv"><div class="k">Bank</div><div class="v">Garanti BBVA</div></div>
+      </div>
+      <div class="submission-attachments-label">Evidence attached · 2 files</div>
+      <span class="attachment-chip">📎 payment_status.png</span>
+      <span class="attachment-chip">📎 bank_response.png</span>
+    </div>
+    <div class="ai-prior">
+      <div class="ai-prior-head">
+        <div class="ai-badge">AI</div>
+        <span class="label">AI handled this first</span>
+        <span class="conf-chip">92% · llm-key</span>
+      </div>
+      <div class="ai-prior-classification">TR_PAYMENT_SCREENSHOT · TICKET</div>
+      <div class="ai-prior-noop">Payment disputes require account-specific check. AI routed straight to ticket form.</div>
+    </div>
+    <div class="activity-card">
+      <h3>Activity</h3>
+      <div class="timeline-item"><div class="meta"><b>feyza_tactical</b> · 28h ago</div><div class="body">Submitted ticket via web form.</div></div>
+      <div class="timeline-item ai"><div class="meta"><b>AI classifier</b> · 28h ago</div><div class="body">AI classified: TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-wa">📞  Open WhatsApp · +90 533 ••• 4400</button>
+      <div class="state-row"><button class="btn primary">Take ticket</button><span class="spacer"></span><button class="btn danger-soft">Close ticket</button></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============== VARIANT D ============== -->
+<section class="variant variant-D" id="D">
+  <div class="variant-head">
+    <span class="tag">Variant D</span>
+    <h2>Collapse non-essentials — creator strip + AI prior become one-liners</h2>
+    <p class="desc">Creator strip degrades to a thin metadata line (avatar + dotted separators). AI prior collapses to a single chip-style row with an Expand affordance. The submission is now genuinely the only "block" on screen.</p>
+  </div>
+  <div class="demo-frame"><div class="demo-page">
+    <a class="back-link">← Back to queue</a>
+    <div class="title-row">
+      <span class="id">NS-2026-4823</span>
+      <span class="region">TR</span>
+      <h1>Withdrawal delayed 12 days — April reward</h1>
+    </div>
+    <div class="status-banner"><div class="dot"></div><div><div class="h">Assigned to Ayşe</div><div class="sub">Last CM action 4h ago</div></div></div>
+    <div class="creator-strip">
+      <div class="avatar">FE</div>
+      <div class="col"><span class="v">@feyza_tactical</span></div>
+      <div class="col"><span class="v mono">+90 533 ••• 4400</span></div>
+      <div class="col"><span class="v mono">UID 5198241344</span></div>
+      <span class="signal-pill warn">3 past tickets</span>
+    </div>
+    <div class="submission-block">
+      <div class="submission-meta"><span>What the creator submitted</span><span class="age">28h ago</span></div>
+      <div class="submission-summary">Withdrawal delayed 12d — April reward, $185 expected, bank says nothing received</div>
+      <div class="submission-quote"><span class="lang">TR</span><br/>Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı, transferin gelmediğini söylediler. CreatorHub içinde "completed" görünüyor.</div>
+      <div class="submission-kvs">
+        <div class="kv"><div class="k">Issue type</div><div class="v">Withdrawal / payment delayed</div></div>
+        <div class="kv"><div class="k">Reward month</div><div class="v">April 2026</div></div>
+        <div class="kv"><div class="k">Withdrawal date</div><div class="v">May 1, 2026</div></div>
+        <div class="kv"><div class="k">Bank</div><div class="v">Garanti BBVA</div></div>
+      </div>
+      <div class="submission-attachments-label">Evidence attached · 2 files</div>
+      <span class="attachment-chip">📎 payment_status.png</span>
+      <span class="attachment-chip">📎 bank_response.png</span>
+    </div>
+    <div class="ai-prior-collapsed">
+      <div class="ai-badge">AI</div>
+      <span>AI classified <b>TR_PAYMENT_SCREENSHOT</b> <span class="conf">(92%)</span> · no FAQ shown · routed straight to ticket form</span>
+      <span class="expand">Expand ↓</span>
+    </div>
+    <div class="activity-card">
+      <h3>Activity</h3>
+      <div class="timeline-item"><div class="meta"><b>feyza_tactical</b> · 28h ago</div><div class="body">Submitted ticket via web form.</div></div>
+      <div class="timeline-item ai"><div class="meta"><b>AI classifier</b> · 28h ago</div><div class="body">AI classified: TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-wa">📞  Open WhatsApp · +90 533 ••• 4400</button>
+      <div class="state-row"><button class="btn primary">Take ticket</button><span class="spacer"></span><button class="btn danger-soft">Close ticket</button></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============== VARIANT E ============== -->
+<section class="variant variant-E" id="E">
+  <div class="variant-head">
+    <span class="tag">Variant E</span>
+    <h2>Card-less — submission lives in page flow as editorial content</h2>
+    <p class="desc">No card chrome on the submission at all. 28-px headline, italic muted quote with a plain left border, kvs grid without borders. Everything else is still cards. Submission reads as "the article"; everything around it is "sidebar metadata".</p>
+  </div>
+  <div class="demo-frame"><div class="demo-page">
+    <a class="back-link">← Back to queue</a>
+    <div class="title-row">
+      <span class="id">NS-2026-4823</span>
+      <span class="region">TR</span>
+      <h1>Withdrawal delayed 12 days — April reward</h1>
+    </div>
+    <div class="status-banner"><div class="dot"></div><div><div class="h">Assigned to Ayşe</div><div class="sub">Last CM action 4h ago</div></div></div>
+    <div class="creator-strip">
+      <div class="avatar">FE</div>
+      <div class="col"><span class="k">CreatorHub</span><span class="v">@feyza_tactical</span></div>
+      <div class="col"><span class="k">WhatsApp</span><span class="v mono">+90 533 ••• 4400</span></div>
+      <div class="col"><span class="k">In-game UID</span><span class="v mono">5198241344</span></div>
+      <span class="signal-pill warn">3 past tickets</span>
+    </div>
+    <div class="submission-block">
+      <div class="submission-meta"><span>What the creator submitted</span><span class="age">28h ago</span></div>
+      <div class="submission-summary">Withdrawal delayed 12d — April reward, $185 expected, bank says nothing received</div>
+      <div class="submission-quote"><span class="lang">TR</span><br/>Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı, transferin gelmediğini söylediler. CreatorHub içinde "completed" görünüyor.</div>
+      <div class="submission-kvs">
+        <div class="kv"><div class="k">Issue type</div><div class="v">Withdrawal / payment delayed</div></div>
+        <div class="kv"><div class="k">Reward month</div><div class="v">April 2026</div></div>
+        <div class="kv"><div class="k">Withdrawal date</div><div class="v">May 1, 2026</div></div>
+        <div class="kv"><div class="k">Bank</div><div class="v">Garanti BBVA</div></div>
+      </div>
+      <div class="submission-attachments-label">Evidence attached · 2 files</div>
+      <span class="attachment-chip">📎 payment_status.png</span>
+      <span class="attachment-chip">📎 bank_response.png</span>
+    </div>
+    <div class="ai-prior">
+      <div class="ai-prior-head">
+        <div class="ai-badge">AI</div>
+        <span class="label">AI handled this first</span>
+        <span class="conf-chip">92% · llm-key</span>
+      </div>
+      <div class="ai-prior-classification">TR_PAYMENT_SCREENSHOT · TICKET</div>
+      <div class="ai-prior-noop">Payment disputes require account-specific check. AI routed straight to ticket form.</div>
+    </div>
+    <div class="activity-card">
+      <h3>Activity</h3>
+      <div class="timeline-item"><div class="meta"><b>feyza_tactical</b> · 28h ago</div><div class="body">Submitted ticket via web form.</div></div>
+      <div class="timeline-item ai"><div class="meta"><b>AI classifier</b> · 28h ago</div><div class="body">AI classified: TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-wa">📞  Open WhatsApp · +90 533 ••• 4400</button>
+      <div class="state-row"><button class="btn primary">Take ticket</button><span class="spacer"></span><button class="btn danger-soft">Close ticket</button></div>
+    </div>
+  </div></div>
+</section>
+
+</body>
+</html>

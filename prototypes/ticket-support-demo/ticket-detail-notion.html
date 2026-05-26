@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NS-2026-4823 · Ticket</title>
+  <style>
+    /* Notion-like tokens (approx.) */
+    :root {
+      --text: rgb(55, 53, 47);
+      --text-2: rgba(55, 53, 47, 0.65);
+      --text-3: rgba(55, 53, 47, 0.45);
+      --bg: #ffffff;
+      --bg-tint: rgba(241, 241, 239, 0.5);
+      --bg-hover: rgba(55, 53, 47, 0.06);
+      --border: rgba(55, 53, 47, 0.09);
+      --border-strong: rgba(55, 53, 47, 0.16);
+      --blue: rgb(35, 131, 226);
+      --blue-bg: rgba(35, 131, 226, 0.08);
+      --orange: rgb(217, 115, 13);
+      --orange-bg: rgba(251, 236, 221, 1);
+      --red: rgb(212, 76, 71);
+      --red-bg: rgba(251, 233, 231, 1);
+      --green: rgb(15, 123, 108);
+      --green-bg: rgba(219, 237, 234, 1);
+      --radius: 3px;
+      --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica,
+        "Apple Color Emoji", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --page-w: 720px;
+      --label-w: 148px;
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* —— Shell —— */
+    .shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-2);
+      text-decoration: none;
+      padding: 4px 6px;
+      border-radius: var(--radius);
+    }
+    .breadcrumb:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+    .breadcrumb svg { opacity: 0.55; flex-shrink: 0; }
+    .topbar-id {
+      font-size: 13px;
+      color: var(--text-3);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* —— Buttons (Notion) —— */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .btn-primary:hover { background: rgb(35, 34, 32); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn-text {
+      background: transparent;
+      color: var(--text-2);
+      border-color: transparent;
+      font-weight: 400;
+    }
+    .btn-text:hover { background: var(--bg-hover); color: var(--text); }
+    .btn-danger-text {
+      background: transparent;
+      color: var(--red);
+      border-color: transparent;
+      font-weight: 400;
+    }
+    .btn-danger-text:hover { background: var(--red-bg); }
+
+    /* —— Page —— */
+    .page {
+      flex: 1;
+      width: 100%;
+      max-width: calc(var(--page-w) + 96px);
+      margin: 0 auto;
+      padding: 32px 48px 120px;
+    }
+    .page-icon {
+      font-size: 78px;
+      line-height: 1;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+    .page-title {
+      margin: 0 0 20px;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* —— Property rows (database item) —— */
+    .props {
+      margin-bottom: 8px;
+    }
+    .prop-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-height: 34px;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .prop-name {
+      flex: 0 0 var(--label-w);
+      padding-top: 2px;
+      color: var(--text-3);
+      line-height: 1.4;
+    }
+    .prop-value {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .prop-value a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .prop-value a:hover { border-bottom-color: rgba(35, 131, 226, 0.35); }
+    .prop-value.mono { font-family: var(--mono); font-size: 13px; }
+
+    .person {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #9065b0, #c084fc);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .pill-status {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .pill-warn {
+      background: var(--orange-bg);
+      color: var(--orange);
+    }
+    .pill-region {
+      background: rgba(227, 226, 224, 0.6);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+
+    /* —— Sections —— */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .section-head .meta {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    /* —— Callout (Notion) —— */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 16px 16px 16px 14px;
+      border-radius: var(--radius);
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .callout-icon {
+      flex-shrink: 0;
+      width: 24px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.4;
+      user-select: none;
+    }
+    .callout-body { flex: 1; min-width: 0; }
+    .callout-quote {
+      background: var(--orange-bg);
+      border: 1px solid rgba(217, 115, 13, 0.12);
+    }
+    .callout-quote .lang {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--orange);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+    .callout-muted {
+      background: var(--bg-tint);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    /* —— File links —— */
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .file-list a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      margin-left: -6px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text);
+      text-decoration: none;
+      max-width: 100%;
+    }
+    .file-list a:hover { background: var(--bg-hover); }
+    .file-list a .file-icon {
+      color: var(--text-3);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .file-list a .file-name {
+      color: var(--blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-color: rgba(35, 131, 226, 0.35);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-list a:hover .file-name {
+      text-decoration-color: var(--blue);
+    }
+
+    /* —— Toggle blocks —— */
+    .toggle {
+      margin: 20px 0;
+    }
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      border-radius: var(--radius);
+    }
+    .toggle-btn:hover { background: var(--bg-hover); }
+    .toggle-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    .toggle-chevron {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .toggle.is-open .toggle-chevron { transform: rotate(90deg); }
+    .toggle-panel {
+      display: none;
+      padding: 8px 0 4px 24px;
+    }
+    .toggle.is-open .toggle-panel { display: block; }
+
+    /* —— Activity list —— */
+    .activity-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .activity-item:last-child { border-bottom: 0; }
+    .activity-item .who {
+      font-weight: 500;
+      color: var(--text);
+    }
+    .activity-item .when {
+      color: var(--text-3);
+      font-size: 13px;
+    }
+    .activity-item .detail {
+      margin-top: 2px;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+    .activity-item.is-muted .detail {
+      font-style: italic;
+      color: var(--text-3);
+    }
+
+    /* —— Footer actions —— */
+    .action-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .action-bar-inner {
+      max-width: calc(var(--page-w) + 96px);
+      margin: 0 auto;
+      padding: 12px 48px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .action-bar .hint {
+      flex: 1;
+      min-width: 180px;
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.35;
+    }
+    .action-bar .hint strong {
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* —— Close confirm (demo) —— */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 15, 15, 0.4);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg);
+      border-radius: 6px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
+      padding: 20px 22px;
+    }
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .modal p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 24px 20px 120px; }
+      .page-title { font-size: 28px; }
+      .page-icon { font-size: 56px; }
+      .prop-row { flex-direction: column; gap: 2px; }
+      .prop-name { flex: none; }
+      .action-bar-inner { padding: 12px 20px; }
+      .topbar-id { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="breadcrumb" href="#">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Queue
+        </a>
+        <span class="topbar-id">NS-2026-4823</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-wa-top" title="Open WhatsApp chat">
+          WhatsApp
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-take-top">Take ticket</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-icon" aria-hidden="true">💸</div>
+      <h1 class="page-title">Withdrawal delayed 12 days — April reward</h1>
+
+      <div class="props" role="group" aria-label="Ticket properties">
+        <div class="prop-row">
+          <div class="prop-name">Status</div>
+          <div class="prop-value">
+            <span class="pill pill-status"><span class="pill-dot"></span> Assigned to Ayşe</span>
+            <span style="color:var(--text-3); font-size:13px;"> · Last action 4h ago</span>
+          </div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Region</div>
+          <div class="prop-value"><span class="pill pill-region">TR</span></div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Creator</div>
+          <div class="prop-value">
+            <span class="person">
+              <span class="avatar" aria-hidden="true">FE</span>
+              <a href="#">@feyza_tactical</a>
+            </span>
+            <span class="pill pill-warn" style="margin-left:8px;">3 past tickets</span>
+          </div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">WhatsApp</div>
+          <div class="prop-value mono">
+            <a href="https://wa.me/90533" id="wa-link">+90 533 ••• 4400</a>
+          </div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">In-game UID</div>
+          <div class="prop-value mono">5198241344</div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="section-head">
+        <h2>What the creator submitted</h2>
+        <span class="meta">28h ago</span>
+      </div>
+
+      <div class="callout callout-quote" role="note">
+        <div class="callout-icon" aria-hidden="true">💬</div>
+        <div class="callout-body">
+          <span class="lang">TR</span>
+          <p style="margin:0;">
+            Mart ayı ödülümü 1 Mayıs civarında almıştım ama Nisan ödülü hâlâ gelmedi. Banka destek hattı arandı,
+            transferin gelmediğini söylediler. CreatorHub içinde &ldquo;completed&rdquo; görünüyor.
+          </p>
+        </div>
+      </div>
+
+      <div class="props">
+        <div class="prop-row">
+          <div class="prop-name">Issue type</div>
+          <div class="prop-value">Withdrawal / payment delayed</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Expected amount</div>
+          <div class="prop-value">$185 · April 2026 reward</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Withdrawal date</div>
+          <div class="prop-value">May 1, 2026</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Bank</div>
+          <div class="prop-value">Garanti BBVA</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-name">Evidence</div>
+          <div class="prop-value">
+            <ul class="file-list">
+              <li>
+                <a href="#" download>
+                  <span class="file-icon" aria-hidden="true">📎</span>
+                  <span class="file-name">payment_status.png</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" download>
+                  <span class="file-icon" aria-hidden="true">📎</span>
+                  <span class="file-name">bank_response.png</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle is-open" id="toggle-ai">
+        <button type="button" class="toggle-btn" aria-expanded="true" aria-controls="panel-ai">
+          <span class="toggle-chevron" aria-hidden="true">▶</span>
+          AI triage
+        </button>
+        <div class="toggle-panel" id="panel-ai">
+          <div class="callout callout-muted">
+            <div class="callout-icon" aria-hidden="true">✨</div>
+            <div class="callout-body">
+              <strong style="color:var(--text); font-weight:600;">TR_PAYMENT_SCREENSHOT</strong>
+              <span style="color:var(--text-3);"> · 92% confidence</span>
+              <p style="margin:8px 0 0;">
+                Payment disputes need account-specific checks (Airwallex + bank). No FAQ answer was shown —
+                routed straight to this ticket form.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle" id="toggle-activity">
+        <button type="button" class="toggle-btn" aria-expanded="false" aria-controls="panel-activity">
+          <span class="toggle-chevron" aria-hidden="true">▶</span>
+          Activity
+        </button>
+        <div class="toggle-panel" id="panel-activity">
+          <div class="activity-item">
+            <span class="who">feyza_tactical</span>
+            <span class="when"> · 28h ago</span>
+            <div class="detail">Submitted ticket via web form.</div>
+          </div>
+          <div class="activity-item is-muted">
+            <span class="who">AI classifier</span>
+            <span class="when"> · 28h ago</span>
+            <div class="detail">Classified TR_PAYMENT_SCREENSHOT (0.92). Routed to Money form.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="action-bar" role="region" aria-label="Ticket actions">
+      <div class="action-bar-inner">
+        <p class="hint">
+          <strong>Take ticket</strong> assigns this case to you.
+          <strong>Resolve</strong> marks it done after payout is confirmed.
+        </p>
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" id="btn-take">Take ticket</button>
+          <button type="button" class="btn btn-ghost" id="btn-wa">Message on WhatsApp</button>
+          <button type="button" class="btn btn-danger-text" id="btn-resolve">Resolve…</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="modal-resolve" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Resolve ticket?</h3>
+      <p>
+        This marks <strong>NS-2026-4823</strong> as resolved. The creator will not be notified automatically —
+        send a WhatsApp update if needed.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Resolve ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.toggle-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var block = btn.closest('.toggle');
+        var open = block.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+
+    function bindTake(ids) {
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', function () {
+          el.textContent = 'Assigned to you';
+          el.disabled = true;
+          el.classList.remove('btn-primary');
+          el.classList.add('btn-ghost');
+        });
+      });
+    }
+    bindTake(['btn-take', 'btn-take-top']);
+
+    var modal = document.getElementById('modal-resolve');
+    document.getElementById('btn-resolve').addEventListener('click', function () {
+      modal.classList.add('is-open');
+    });
+    document.getElementById('modal-cancel').addEventListener('click', function () {
+      modal.classList.remove('is-open');
+    });
+    document.getElementById('modal-confirm').addEventListener('click', function () {
+      modal.classList.remove('is-open');
+      alert('Demo: ticket marked resolved.');
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('is-open');
+    });
+
+    function openWa() {
+      window.open(document.getElementById('wa-link').href, '_blank', 'noopener');
+    }
+    document.getElementById('btn-wa').addEventListener('click', openWa);
+    document.getElementById('btn-wa-top').addEventListener('click', openWa);
+  </script>
+</body>
+</html>

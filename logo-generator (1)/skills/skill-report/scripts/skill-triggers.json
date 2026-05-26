@@ -1,0 +1,22 @@
+{
+  "gongyi-base": ["腾讯公益", "公益小程序", "公益设计"],
+  "gongyi-donation": ["月捐", "单元捐", "捐款"],
+  "gongyi-activity": ["公益活动"],
+  "donate-voice": ["捐声", "方言录音"],
+  "daily-quiz": ["每日益答", "答题"],
+  "xiaohonghua-letter": ["来信", "小红花信件"],
+  "personal-center": ["个人中心"],
+  "gongyi-one-to-one-donate": ["一对一捐赠", "一对一"],
+  "logo-generator": [
+    "logo",
+    "Logo",
+    "logo生成",
+    "生成logo",
+    "品牌logo",
+    "SVG logo",
+    "图标设计",
+    "brand logo",
+    "logo generator",
+    "标志设计"
+  ]
+}
